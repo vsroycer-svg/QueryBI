@@ -21,6 +21,7 @@ RUN composer create-project laravel/laravel:^12.0 /tmp/laravel --prefer-dist --n
 COPY app/ ./app/
 COPY bootstrap/app.php ./bootstrap/app.php
 COPY config/querybi.php ./config/querybi.php
+COPY config/session.php ./config/session.php
 COPY database/ ./database/
 COPY lang/ ./lang/
 COPY resources/views/ ./resources/views/
