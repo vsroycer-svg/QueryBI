@@ -1,17 +1,51 @@
-/vendor
-/node_modules
+
+# Dependencias
+/vendor/
+/node_modules/
+
+# Variables de entorno y secretos
 /.env
-/.env.backup
-/.env.production
+/.env.*
+!/.env.example
+.env.backup
+.env.production
+auth.json
+
+# Laravel: archivos generados
+/public/hot
+/public/storage
+/public/build
+/bootstrap/compiled.php
+
+# Almacenamiento y caché
 /storage/*.key
 /storage/logs/*
 /storage/framework/cache/*
 /storage/framework/sessions/*
 /storage/framework/views/*
-/public/hot
-/public/storage
+/storage/pail
+
+# Pruebas
 .phpunit.result.cache
-.idea
-.vscode
+/.phpunit.cache
+
+# Herramientas de desarrollo
+.idea/
+.vscode/
+.phpactor.json
+
+# Registros y archivos temporales
 *.log
+npm-debug.log
+yarn-error.log
+.DS_Store
+Thumbs.db
+
+# Entorno local
+Homestead.yaml
+Homestead.json
+/.vagrant/
+
+# Archivos propios del proyecto
 _base/
+
