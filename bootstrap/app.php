@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Middleware\ApiTokenAuth;
@@ -16,14 +17,28 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Confiar en las cabeceras del proxy de Railway.
+        $middleware->trustProxies(
+            at: '*',
+            headers: Request::HEADER_X_FORWARDED_FOR |
+                     Request::HEADER_X_FORWARDED_HOST |
+                     Request::HEADER_X_FORWARDED_PORT |
+                     Request::HEADER_X_FORWARDED_PROTO
+        );
+
         $middleware->alias([
             'role' => EnsureRole::class,
             'api.token' => ApiTokenAuth::class,
         ]);
+
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Las rutas /api/* y las peticiones AJAX siempre responden JSON.
-        $exceptions->shouldRenderJsonWhen(fn (Request $request, Throwable $e) => $request->is('api/*') || $request->is('ajax/*') || $request->expectsJson());
+        $exceptions->shouldRenderJsonWhen(fn (Request $request, Throwable $e) =>
+            $request->is('api/*') ||
+            $request->is('ajax/*') ||
+            $request->expectsJson()
+        );
     })->create();
