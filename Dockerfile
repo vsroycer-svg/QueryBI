@@ -1,19 +1,23 @@
+
 # syntax=docker/dockerfile:1
-# ───────────────────────── Etapa base: PHP-FPM + Laravel 11 + código de QueryBI AI ─────────────────────────
 FROM php:8.3-fpm-bookworm AS app
 
-RUN apt-get update && apt-get install -y --no-install-recommends git unzip libzip-dev libonig-dev \
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git unzip nginx libzip-dev libonig-dev \
+    && rm -f /etc/nginx/sites-enabled/default \
     && docker-php-ext-install pdo_mysql mbstring zip bcmath opcache \
     && rm -rf /var/lib/apt/lists/*
+
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 
-# Esqueleto oficial de Laravel 11 (el repositorio solo contiene NUESTRO código sobre ese esqueleto)
-RUN composer create-project laravel/laravel:^12.0 . --prefer-dist --no-interaction \
+RUN composer create-project laravel/laravel:^12.0 /tmp/laravel --prefer-dist --no-interaction \
+    && cp -a /tmp/laravel/. /var/www/html/ \
+    && rm -rf /tmp/laravel \
     && rm -f .env
 
-# Código de la aplicación (se superpone al esqueleto)
 COPY app/ ./app/
 COPY bootstrap/app.php ./bootstrap/app.php
 COPY config/querybi.php ./config/querybi.php
@@ -27,15 +31,12 @@ COPY tests/ ./tests/
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-querybi.ini
 COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-querybi.conf
+COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+
 RUN chmod +x /usr/local/bin/entrypoint.sh \
     && composer dump-autoload --optimize \
     && chown -R www-data:www-data storage bootstrap/cache
 
 ENTRYPOINT ["entrypoint.sh"]
-CMD ["php-fpm"]
-
-# ───────────────────────── Etapa web: Nginx con los archivos públicos ─────────────────────────
-FROM nginx:1.27-alpine AS web
-COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
-COPY --from=app /var/www/html/public /var/www/html/public
+CMD ["sh", "-c", "php-fpm -D && nginx -g 'daemon off;'"]
