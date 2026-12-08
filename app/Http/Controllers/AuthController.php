@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -22,6 +23,12 @@ class AuthController extends Controller
         $credentials = $request->validated();
 
         if (! Auth::attempt(array_merge($credentials, ['is_active' => true]), $request->boolean('remember'))) {
+            $u = User::where('email', $credentials['email'])->first();
+            Log::warning('Login rechazado', [
+                'usuario_existe' => (bool) $u,
+                'usuario_activo' => $u?->is_active,
+                'llego_cookie_sesion' => $request->hasCookie(config('session.cookie')),
+            ]);
             Audit::log('auth.login_failed', null, ['email' => $credentials['email']]);
 
             return back()->withErrors(['email' => 'Credenciales incorrectas o usuario desactivado.'])->onlyInput('email');
@@ -30,6 +37,11 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $request->user()->forceFill(['last_login_at' => now()])->saveQuietly();
         Audit::log('auth.login');
+        Log::info('Login correcto', [
+            'user_id' => $request->user()->id,
+            'llego_cookie_sesion' => $request->hasCookie(config('session.cookie')),
+            'https_detectado' => $request->isSecure(),
+        ]);
 
         return redirect()->intended(route('dashboard'));
     }

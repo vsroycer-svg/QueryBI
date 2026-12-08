@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\QueryController as ApiQueryController;
 use App\Http\Controllers\Api\SourceController as ApiSourceController;
 use App\Http\Controllers\AiStatusController;
+use App\Http\Controllers\SessionDiagnosticController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
@@ -15,6 +16,9 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
+
+// Diagnóstico temporal: comprueba si la cookie de sesión se conserva entre peticiones (borrar cuando todo funcione).
+Route::get('/diagnostico-sesion', SessionDiagnosticController::class)->name('diag.session');
 
 // ── Invitados ────────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
