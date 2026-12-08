@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Services\Ai\AiManager;
 use App\Services\Sql\SqlValidator;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,5 +23,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useTailwind();
+
+        // Detrás del proxy de Railway: todos los enlaces, formularios y redirecciones deben ser https://
+        // (si salieran como http:// el navegador perdería la cookie de sesión y daría error 419).
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
     }
 }

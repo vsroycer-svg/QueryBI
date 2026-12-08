@@ -4,6 +4,10 @@
     <h2 class="text-2xl font-semibold text-ink-900">Iniciar sesión</h2>
     <p class="mt-1 text-sm text-ink-500">Ingrese con su cuenta para consultar sus datos.</p>
 
+    @error('session')
+        <div class="mt-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800" role="alert">{{ $message }}</div>
+    @enderror
+
     <form method="POST" action="{{ route('login.attempt') }}" class="mt-8 space-y-4">
         @csrf
         <div>

@@ -37,6 +37,13 @@ El usuario escribe una pregunta («¿cuánto vendimos por ciudad?»); una IA la 
 
 ---
 
+## 1.b Despliegue en Railway
+
+El repositorio incluye `Dockerfile` y `railway.json` listos para Railway (servicio web + servicio MySQL).
+Variables, verificación y solución de problemas (error 419, caídas al iniciar sesión/registrarse): [`docs/DESPLIEGUE_RAILWAY.md`](docs/DESPLIEGUE_RAILWAY.md).
+
+---
+
 ## 2. Inicio rápido con Docker (recomendado)
 
 Requisitos: Docker y Docker Compose.

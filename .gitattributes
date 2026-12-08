@@ -1,0 +1,9 @@
+# Evita que Windows convierta los finales de línea (rompe docker/entrypoint.sh en Linux)
+* text=auto eol=lf
+*.sh text eol=lf
+*.php text eol=lf
+*.conf text eol=lf
+Dockerfile text eol=lf
+*.png binary
+*.jpg binary
+*.zip binary

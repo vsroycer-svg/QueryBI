@@ -19,17 +19,59 @@ class DemoDatabase
     {
     }
 
-    /** Crea la BD ventas_demo, sus tablas y sus datos (determinista). @return array<string,int> filas por tabla */
-    public function install(): array
+    /** Configuración base de la conexión de administración (sin elegir base de datos). */
+    private function adminBaseConfig(): array
     {
         $cfg = config('querybi.demo');
-        $base = [
+
+        return [
             'driver' => 'mysql', 'host' => $cfg['host'], 'port' => $cfg['port'],
             'username' => $cfg['admin_username'], 'password' => $cfg['admin_password'],
             'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci', 'prefix' => '', 'strict' => true,
         ];
+    }
 
-        // Intenta crear la base (en Docker ya la crea docker/mysql/init.sql)
+    /**
+     * Crea la base de datos de ejemplo y el usuario de SOLO LECTURA con el que la app la consulta.
+     * En Docker Compose lo hace docker/mysql/init.sh; en Railway no existe ese script, así que se hace aquí.
+     * Es idempotente: se puede ejecutar en cada arranque (también actualiza la contraseña del usuario).
+     *
+     * @return bool true si quedó listo; false si el usuario de administración no tiene privilegios
+     */
+    public function ensureReadonlyUser(): bool
+    {
+        $cfg = config('querybi.demo');
+        $db = str_replace('`', '', $cfg['database']);
+
+        try {
+            config(['database.connections.demo_bootstrap' => $this->adminBaseConfig() + ['database' => null]]);
+            DB::purge('demo_bootstrap');
+            $conn = DB::connection('demo_bootstrap');
+            $pdo = $conn->getPdo();
+            $user = $pdo->quote((string) $cfg['readonly_username']);
+            $pass = $pdo->quote((string) $cfg['readonly_password']);
+
+            $conn->unprepared("CREATE DATABASE IF NOT EXISTS `{$db}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $conn->unprepared("CREATE USER IF NOT EXISTS {$user}@'%' IDENTIFIED BY {$pass}");
+            $conn->unprepared("ALTER USER {$user}@'%' IDENTIFIED BY {$pass}");
+            $conn->unprepared("GRANT SELECT ON `{$db}`.* TO {$user}@'%'");
+            $conn->unprepared('FLUSH PRIVILEGES');
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+    }
+
+    /** Crea la BD ventas_demo, sus tablas y sus datos (determinista). @return array<string,int> filas por tabla */
+    public function install(): array
+    {
+        $cfg = config('querybi.demo');
+        $base = $this->adminBaseConfig();
+
+        // Intenta crear la base (en Docker ya la crea docker/mysql/init.sh)
         try {
             config(['database.connections.demo_bootstrap' => $base + ['database' => null]]);
             DB::purge('demo_bootstrap');

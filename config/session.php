@@ -166,7 +166,9 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE', true),
+    // Cookie "Secure" solo si el sitio se sirve por HTTPS (APP_URL=https://...). Así funciona en Railway
+    // y también en http://localhost durante el desarrollo. Se puede forzar con SESSION_SECURE_COOKIE.
+    'secure' => env('SESSION_SECURE_COOKIE', str_starts_with((string) env('APP_URL', ''), 'https://')),
 
     /*
     |--------------------------------------------------------------------------

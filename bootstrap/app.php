@@ -8,6 +8,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -35,6 +36,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // 419 (token CSRF / sesión vencida): en vez de la pantalla de error, se vuelve al formulario con un aviso.
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+            $message = 'Su sesión expiró o el formulario caducó. Inténtelo de nuevo.';
+            if ($request->is('api/*') || $request->is('ajax/*') || $request->expectsJson()) {
+                return response()->json(['message' => $message], 419);
+            }
+
+            return redirect()->back(fallback: route('login'))
+                ->withInput($request->except(['password', 'password_confirmation', '_token']))
+                ->withErrors(['session' => $message]);
+        });
+
         // Las rutas /api/* y las peticiones AJAX siempre responden JSON.
         $exceptions->shouldRenderJsonWhen(fn (Request $request, Throwable $e) =>
             $request->is('api/*') ||
