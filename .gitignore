@@ -1,0 +1,17 @@
+/vendor
+/node_modules
+/.env
+/.env.backup
+/.env.production
+/storage/*.key
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/public/hot
+/public/storage
+.phpunit.result.cache
+.idea
+.vscode
+*.log
+_base/
