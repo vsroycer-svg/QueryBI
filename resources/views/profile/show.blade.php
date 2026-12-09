@@ -6,9 +6,39 @@
 <div class="mx-auto max-w-2xl space-y-6">
     <div class="card card-pad">
         <div class="flex items-center gap-4">
-            <span class="grid h-14 w-14 place-items-center rounded-full bg-brand-500 text-xl font-semibold text-white">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+            <span class="logo-mark grid h-14 w-14 place-items-center rounded-full text-xl font-semibold text-white">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
             <div><div class="text-lg font-semibold text-ink-900">{{ $user->name }}</div><div class="text-sm text-ink-500">{{ $user->email }} · {{ $user->roleLabel() }}</div></div>
         </div>
+    </div>
+
+    <div class="card card-pad">
+        <h2 class="text-sm font-bold text-ink-900">Lo que puede hacer con su rol</h2>
+        @php
+            $can = [
+                ['Consultar en lenguaje natural las fuentes que tenga asignadas', true],
+                ['Ver sus resultados como tabla, barras, líneas o gráfico circular', true],
+                ['Revisar, repetir y descargar en CSV su historial', true],
+                ['Ver el panel y los reportes de sus propias consultas', true],
+                ['Generar su token para usar la API REST', true],
+                ['Ver el historial, panel y reportes de todos los usuarios', $user->isAdmin()],
+                ['Registrar fuentes de datos y sincronizar su esquema', $user->isAdmin()],
+                ['Editar tablas, campos, relaciones, contexto y ejemplos', $user->isAdmin()],
+                ['Asignar fuentes a cada usuario y administrar usuarios y roles', $user->isAdmin()],
+                ['Crear y ejecutar experimentos, y consultar la auditoría', $user->isAdmin()],
+            ];
+        @endphp
+        <ul class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+            @foreach ($can as [$text, $allowed])
+                <li class="flex items-start gap-2 {{ $allowed ? 'text-ink-700' : 'text-ink-400' }}">
+                    @if ($allowed)
+                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                    @else
+                        <svg class="mt-0.5 h-4 w-4 shrink-0 text-ink-300" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    @endif
+                    <span>{{ $text }}</span>
+                </li>
+            @endforeach
+        </ul>
     </div>
 
     <form method="POST" action="{{ route('profile.update') }}" class="card card-pad space-y-4">

@@ -101,7 +101,7 @@
     const perDay = @json($perDay);
     new Chart(document.getElementById('rpDay'), { type: 'bar',
         data: { labels: perDay.map(d => d.d.slice(5)), datasets: [
-            { label: 'Exitosas', data: perDay.map(d => Number(d.ok)), backgroundColor: '#0f8a7e', borderRadius: 4, stack: 's' },
+            { label: 'Exitosas', data: perDay.map(d => Number(d.ok)), backgroundColor: '#2f6bf0', borderRadius: 4, stack: 's' },
             { label: 'Con problemas', data: perDay.map(d => d.n - d.ok), backgroundColor: '#f59e0b', borderRadius: 4, stack: 's' } ] },
         options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { position: 'bottom' } } } });
 </script>

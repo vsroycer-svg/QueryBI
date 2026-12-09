@@ -28,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
         // (si salieran como http:// el navegador perdería la cookie de sesión y daría error 419).
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
+        } elseif (config('app.url')) {
+            // Local (http://localhost:PUERTO): las redirecciones conservan el puerto de APP_URL.
+            URL::forceRootUrl((string) config('app.url'));
         }
     }
 }

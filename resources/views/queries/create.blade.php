@@ -42,20 +42,27 @@
 
             <div>
                 <label class="label" for="question">Su pregunta</label>
-                <textarea id="question" class="textarea text-base" rows="3" maxlength="{{ config('querybi.sql.max_question_length') }}" required
+                <textarea id="question" class="textarea text-base leading-relaxed" rows="4" maxlength="{{ config('querybi.sql.max_question_length') }}" required
                           placeholder="Ej.: ¿Cuáles son los cinco productos con mayor cantidad de ventas?"></textarea>
                 <div class="mt-2 flex flex-wrap gap-2" id="examples">
                     @foreach (['¿Cuántas ventas completadas hubo cada mes de 2025?', '¿Cuánto vendimos por ciudad?', '¿Cuáles son los 5 productos más vendidos?', '¿Qué clientes nunca han comprado?', 'Ventas acumuladas mes a mes en 2025'] as $ex)
-                        <button type="button" class="rounded-full border border-ink-200 bg-white px-3 py-1 text-xs text-ink-600 hover:border-brand-400 hover:text-brand-700" data-example="{{ $ex }}">{{ $ex }}</button>
+                        <button type="button" class="rounded-full border border-ink-200 bg-white px-3 py-1 text-xs text-ink-600 transition hover:-translate-y-px hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700" data-example="{{ $ex }}">{{ $ex }}</button>
                     @endforeach
                 </div>
+            </div>
+
+            <div class="flow no-print" aria-label="Cómo se procesa su pregunta">
+                <span class="flow-chip"><i>1</i>Su pregunta</span><span class="flow-sep">›</span>
+                <span class="flow-chip"><i>2</i>La IA genera el SQL</span><span class="flow-sep">›</span>
+                <span class="flow-chip"><i>3</i>Se valida</span><span class="flow-sep">›</span>
+                <span class="flow-chip"><i>4</i>Se ejecuta en solo lectura</span>
             </div>
 
             <div class="flex items-center gap-3">
                 <button id="askBtn" class="btn btn-primary" @disabled($sources->isEmpty())>
                     <span id="askSpin" class="spinner hidden"></span><span id="askLabel">Consultar</span>
                 </button>
-                <span class="text-xs text-ink-500">La IA genera el SQL, el validador lo revisa y se ejecuta en solo lectura.</span>
+                <span class="text-xs text-ink-500">Atajo: Ctrl + Enter para consultar.</span>
             </div>
             <div id="askLoading" class="pulse-bar hidden rounded"></div>
         </form>

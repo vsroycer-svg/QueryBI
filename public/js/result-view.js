@@ -4,7 +4,7 @@ window.QB = (function () {
     const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
     const nf = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 2 });
     const isNum = (v) => v !== null && v !== '' && (typeof v === 'number' || /^-?\d+(\.\d+)?$/.test(String(v)));
-    const PALETTE = ['#0f8a7e', '#f59e0b', '#445367', '#2ba598', '#d97706', '#7d8c9f', '#0a5851', '#fbbf24', '#2f3c4e', '#8fd9d0'];
+    const PALETTE = ['#2f6bf0', '#f59e0b', '#455169', '#5b8cff', '#d97706', '#7f8ca5', '#1f45ab', '#fbbf24', '#313c52', '#bcd2ff'];
 
     const KEYWORDS = new Set(('SELECT FROM WHERE GROUP BY HAVING ORDER LIMIT OFFSET JOIN INNER LEFT RIGHT FULL OUTER CROSS ON USING AS AND OR NOT IN IS NULL LIKE BETWEEN EXISTS ' +
         'DISTINCT ASC DESC CASE WHEN THEN ELSE END UNION ALL WITH OVER PARTITION INTERVAL TRUE FALSE').split(' '));
@@ -148,7 +148,7 @@ window.QB = (function () {
             const isPie = type === 'pie';
             chart = new Chart(canvas, {
                 type: isPie ? 'doughnut' : type,
-                data: { labels, datasets: [{ label: cols[vi], data, backgroundColor: isPie ? labels.map((_, i) => PALETTE[i % PALETTE.length]) : '#0f8a7e', borderColor: type === 'line' ? '#0f8a7e' : undefined, borderRadius: type === 'bar' ? 4 : 0, tension: .3, pointRadius: type === 'line' ? 3 : 0, fill: false }] },
+                data: { labels, datasets: [{ label: cols[vi], data, backgroundColor: isPie ? labels.map((_, i) => PALETTE[i % PALETTE.length]) : '#2f6bf0', borderColor: type === 'line' ? '#2f6bf0' : undefined, borderRadius: type === 'bar' ? 4 : 0, tension: .3, pointRadius: type === 'line' ? 3 : 0, fill: false }] },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: isPie, position: 'right' } }, scales: isPie ? {} : { y: { beginAtZero: true }, x: { grid: { display: false } } } },
             });
         }

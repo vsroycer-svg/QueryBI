@@ -7,19 +7,30 @@
     <title>@yield('title', 'Panel') · QueryBI AI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { theme: { extend: {
-            fontFamily: { sans: ['"Schibsted Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] },
+            fontFamily: { sans: ['"Manrope"', 'ui-sans-serif', 'system-ui', 'sans-serif'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] },
             colors: {
-                ink: { 50:'#f3f5f7', 100:'#e5e9ee', 200:'#cdd5de', 300:'#a9b5c3', 400:'#7d8c9f', 500:'#5b6b80', 600:'#445367', 700:'#2f3c4e', 800:'#1d2836', 900:'#111924', 950:'#0b121b' },
-                brand: { 50:'#e8f7f5', 100:'#c6ece7', 200:'#8fd9d0', 300:'#55c0b5', 400:'#2ba598', 500:'#0f8a7e', 600:'#0b6e65', 700:'#0a5851', 800:'#0a4642', 900:'#093a37' },
-                signal: { 300:'#fcd34d', 400:'#fbbf24', 500:'#f59e0b', 600:'#d97706' },
+                ink: { 50:'#f5f7fb', 100:'#e8ecf4', 200:'#d3dae7', 300:'#aab5c9', 400:'#7f8ca5', 500:'#5d6b85', 600:'#455169', 700:'#313c52', 800:'#1e2740', 900:'#121a2e', 950:'#0a1020' },
+                brand: { 50:'#eef4ff', 100:'#dbe7ff', 200:'#bcd2ff', 300:'#8db3ff', 400:'#5b8cff', 500:'#2f6bf0', 600:'#2455d3', 700:'#1f45ab', 800:'#1c3a87', 900:'#1a336b' },
+                signal: { 300:'#fcd34d', 400:'#fbbf24', 500:'#f59e0b', 600:'#b45309' },
             } } } };
     </script>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script>
+        if (window.Chart) {
+            Chart.defaults.font.family = '"Manrope", ui-sans-serif, system-ui, sans-serif';
+            Chart.defaults.color = '#5d6b85';
+            Chart.defaults.borderColor = '#e8ecf4';
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;
+            Chart.defaults.plugins.tooltip.backgroundColor = '#121a2e';
+            Chart.defaults.plugins.tooltip.padding = 10;
+            Chart.defaults.plugins.tooltip.cornerRadius = 8;
+        }
+    </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 </head>
 <body class="h-full bg-ink-50 font-sans text-ink-800 antialiased">
@@ -41,10 +52,10 @@
 
 <div x-data="{ open: false }" class="min-h-full lg:flex">
     {{-- Barra lateral --}}
-    <aside class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-ink-900 text-ink-200 transition-transform lg:static lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-gradient-to-b from-ink-900 to-ink-950 text-ink-200 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
            :class="{ 'translate-x-0': open }">
         <div class="flex items-center gap-3 px-5 py-5">
-            <span class="grid h-9 w-9 place-items-center rounded-lg bg-brand-500 font-mono text-sm font-medium text-white">Q</span>
+            <span class="logo-mark grid h-9 w-9 place-items-center rounded-xl font-mono text-sm font-medium text-white">Q</span>
             <div class="leading-tight">
                 <div class="text-[15px] font-semibold text-white">QueryBI <span class="text-signal-400">AI</span></div>
                 <div class="text-xs text-ink-400">Datos en lenguaje natural</div>
@@ -57,7 +68,7 @@
                 </a>
             @endforeach
             @if ($u->isAdmin())
-                <div class="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-ink-500">Administración</div>
+                <div class="px-3 pb-1 pt-6 text-xs font-semibold text-ink-400">Administración</div>
                 @foreach ($adminNav as $item)
                     <a href="{{ route($item['route']) }}" class="nav-link {{ request()->routeIs(...explode('|', $item['match'])) ? 'is-active' : '' }}">
                         <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $item['icon'] }}"/></svg>{{ $item['label'] }}
@@ -65,38 +76,41 @@
                 @endforeach
             @endif
         </nav>
-        <div class="border-t border-ink-800 p-3">
-            <a href="{{ route('profile.show') }}" class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-ink-800">
-                <span class="grid h-8 w-8 place-items-center rounded-full bg-ink-700 text-sm font-semibold text-white">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
+        <div class="border-t border-white/10 p-3">
+            <a href="{{ route('profile.show') }}" class="flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-white/5">
+                <span class="logo-mark grid h-8 w-8 place-items-center rounded-full text-sm font-semibold text-white">{{ mb_strtoupper(mb_substr($u->name, 0, 1)) }}</span>
                 <span class="min-w-0 leading-tight">
                     <span class="block truncate text-sm font-medium text-white">{{ $u->name }}</span>
                     <span class="block text-xs text-ink-400">{{ $u->roleLabel() }}</span>
                 </span>
             </a>
             <form method="POST" action="{{ route('logout') }}" class="mt-1">@csrf
-                <button class="w-full rounded-lg px-3 py-2 text-left text-sm text-ink-400 hover:bg-ink-800 hover:text-white">Cerrar sesión</button>
+                <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-ink-400 transition hover:bg-white/5 hover:text-white"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button>
             </form>
         </div>
     </aside>
     <div x-show="open" x-cloak class="fixed inset-0 z-30 bg-ink-950/50 lg:hidden" @click="open = false"></div>
 
     <div class="min-w-0 flex-1">
-        <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-ink-100 bg-white/90 px-4 py-3 backdrop-blur lg:px-8">
+        <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-ink-100 bg-white/80 px-4 py-3.5 backdrop-blur-md lg:px-8">
             <button class="rounded-md p-2 text-ink-600 hover:bg-ink-100 lg:hidden" @click="open = true" aria-label="Abrir menú">
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
-            <h1 class="text-lg font-semibold text-ink-900">@yield('heading')</h1>
-            <div class="ml-auto">@yield('actions')</div>
+            <h1 class="text-lg font-bold tracking-tight text-ink-900">@yield('heading')</h1>
+            <div class="ml-auto flex items-center gap-3">
+                <a href="{{ route('profile.show') }}" class="badge {{ $u->isAdmin() ? 'badge-info' : 'badge-mute' }} hidden sm:inline-flex" title="Su rol en el sistema">{{ $u->roleLabel() }}</a>
+                @yield('actions')
+            </div>
         </header>
 
         <main class="mx-auto max-w-7xl px-4 py-6 lg:px-8">
             @if (session('status'))
-                <div class="mb-5 flex items-start gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800" role="status">
+                <div class="mb-5 flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800" role="status">
                     <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>{{ session('status') }}
                 </div>
             @endif
             @if ($errors->any())
-                <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+                <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
                     <ul class="list-inside list-disc space-y-0.5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
                 </div>
             @endif

@@ -285,19 +285,19 @@
         const names = summary.map((s) => (labels[s.approach] || s.approach).replace(/ \(.*\)/, ''));
         const pc = (v) => Math.round(v * 1000) / 10;
         new Chart($('chFunnel'), { type: 'bar', data: { labels: names, datasets: [
-            { label: 'SQL válido', data: summary.map((s) => pc(s.valid_rate)), backgroundColor: '#cdd5de', borderRadius: 4 },
-            { label: 'Ejecutable', data: summary.map((s) => pc(s.exec_rate)), backgroundColor: '#55c0b5', borderRadius: 4 },
-            { label: 'Correcto', data: summary.map((s) => pc(s.accuracy)), backgroundColor: '#0f8a7e', borderRadius: 4 },
+            { label: 'SQL válido', data: summary.map((s) => pc(s.valid_rate)), backgroundColor: '#d3dae7', borderRadius: 4 },
+            { label: 'Ejecutable', data: summary.map((s) => pc(s.exec_rate)), backgroundColor: '#5b8cff', borderRadius: 4 },
+            { label: 'Correcto', data: summary.map((s) => pc(s.accuracy)), backgroundColor: '#2f6bf0', borderRadius: 4 },
         ] }, options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%' } }, x: { grid: { display: false } } }, plugins: { legend: { position: 'bottom' } } } });
 
         const diffKeys = ['easy', 'medium', 'hard'], diffNames = { easy: 'Fácil', medium: 'Media', hard: 'Difícil' };
-        const pal = ['#7d8c9f', '#f59e0b', '#2ba598', '#0a5851'];
+        const pal = ['#7f8ca5', '#f59e0b', '#5b8cff', '#1f45ab'];
         new Chart($('chDiff'), { type: 'bar', data: { labels: diffKeys.map((k) => diffNames[k]), datasets: summary.map((s, i) => ({ label: (labels[s.approach] || s.approach).replace(/ \(.*\)/, ''), data: diffKeys.map((k) => pc(s.by_difficulty?.[k]?.accuracy || 0)), backgroundColor: pal[i % pal.length], borderRadius: 4 })) },
             options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%' } }, x: { grid: { display: false } } }, plugins: { legend: { position: 'bottom' } } } });
 
         const errKeys = ['none', 'wrong_result', 'execution', 'validation', 'no_sql', 'ai_error'];
         const errNames = { none: 'Correcto', wrong_result: 'Resultado distinto', execution: 'Error de ejecución', validation: 'Rechazado', no_sql: 'Sin SQL', ai_error: 'Error de IA' };
-        const errCol = { none: '#0f8a7e', wrong_result: '#f59e0b', execution: '#dc2626', validation: '#7c3aed', no_sql: '#7d8c9f', ai_error: '#445367' };
+        const errCol = { none: '#2f6bf0', wrong_result: '#f59e0b', execution: '#dc2626', validation: '#7c3aed', no_sql: '#7f8ca5', ai_error: '#455169' };
         new Chart($('chErr'), { type: 'bar', data: { labels: names, datasets: errKeys.map((k) => ({ label: errNames[k], data: summary.map((s) => s.errors[k] || 0), backgroundColor: errCol[k] })) },
             options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }, y: { stacked: true, grid: { display: false } } }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } } });
     }
